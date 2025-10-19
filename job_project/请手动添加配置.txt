@@ -1,0 +1,66 @@
+============================================
+重要：请手动添加就业数据库配置
+============================================
+
+打开文件：
+D:\job\job_project\src\main\resources\application-dev.yml
+
+在文件末尾添加以下内容：
+（在 com.job.job_project: DEBUG 这行之后）
+
+---复制下面的内容---
+
+# 就业数据库配置（第二数据源）
+jobs:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://222.178.152.71:8001/dwd_syx?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: iqceyjy01
+    password: yjy@CQIE20243903
+    hikari:
+      pool-name: JobsDataSourcePool
+      minimum-idle: 5
+      maximum-pool-size: 20
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+---复制结束---
+
+添加后的完整文件应该是这样：
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/job_project?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: superroot
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      minimum-idle: 2
+      maximum-pool-size: 10
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+logging:
+  level:
+    com.job.job_project: DEBUG
+
+# 就业数据库配置（第二数据源）
+jobs:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://222.178.152.71:8001/dwd_syx?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: iqceyjy01
+    password: yjy@CQIE20243903
+    hikari:
+      pool-name: JobsDataSourcePool
+      minimum-idle: 5
+      maximum-pool-size: 20
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+============================================
+添加后保存文件，然后重启后端！
+============================================

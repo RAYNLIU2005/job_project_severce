@@ -1,0 +1,32 @@
+====== 重要：手动配置说明 ======
+
+请在 application-dev.yml 文件末尾添加以下配置：
+
+（在文件最后一行 com.job.job_project: DEBUG 之后添加）
+
+---复制下面的内容---
+
+# 就业数据库配置（第二数据源）
+jobs:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 修改为你的就业数据库连接信息
+    url: jdbc:mysql://localhost:3306/jobs_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: root
+    password: 123456
+    hikari:
+      pool-name: JobsDataSourcePool
+      minimum-idle: 5
+      maximum-pool-size: 20
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+---复制结束---
+
+注意：请根据你的实际情况修改：
+1. url: 数据库地址（如果在其他服务器，修改 localhost）
+2. username: 数据库用户名
+3. password: 数据库密码
+
+配置完成后保存文件，然后运行项目即可！
