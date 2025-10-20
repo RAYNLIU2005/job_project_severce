@@ -1,10 +1,14 @@
 package com.job.job_project.user.controller;
 
+import com.job.job_project.user.dto.*;
 import com.job.job_project.user.dto.LoginRequest;
 import com.job.job_project.user.dto.LoginResp;
 import com.job.job_project.user.dto.ChangePasswordRequest;
 import com.job.job_project.user.dto.AdminResetPasswordRequest;
 import com.job.job_project.user.dto.AuthMeResp;
+import com.job.job_project.user.dto.ForgotPasswordVerifyStudentRequest;
+import com.job.job_project.user.dto.ForgotPasswordVerifyIdCardRequest;
+import com.job.job_project.user.dto.ForgotPasswordResetRequest;
 import com.job.job_project.user.service.AuthService;
 import com.job.job_project.common.vo.ApiResponse;
 import com.job.job_project.common.exception.BizException;
@@ -88,6 +92,44 @@ public class AuthController {
         }
         authService.adminResetPassword(req.getTargetAccountNo(), req.getTargetRole(), req.getNewPassword());
         return ApiResponse.ok("密码已重置");
+    }
+
+    /**
+     * 忘记密码 - 步骤1：验证学生信息
+     */
+    @PostMapping("/forgot-password/verify-student")
+    public ApiResponse<?> verifyStudent(@Validated @RequestBody ForgotPasswordVerifyStudentRequest req) {
+        authService.verifyStudentInfo(req.getStudentId(), req.getName());
+        return ApiResponse.ok("验证成功");
+    }
+
+    /**
+     * 忘记密码 - 步骤2：验证联系方式（手机或邮箱）
+     */
+    @PostMapping("/forgot-password/verify-contact")
+    public ApiResponse<?> verifyContact(@Validated @RequestBody ForgotPasswordVerifyIdCardRequest req) {
+        // 根据验证方式调用不同的验证方法
+        if ("phone".equals(req.getVerifyMethod())) {
+            if (req.getPhone() == null || req.getPhone().trim().isEmpty()) {
+                throw BizException.of(ErrorCode.INVALID_PARAM, "手机号不能为空");
+            }
+            authService.verifyPhone(req.getStudentId(), req.getPhone());
+        } else if ("email".equals(req.getVerifyMethod())) {
+            if (req.getEmail() == null || req.getEmail().trim().isEmpty()) {
+                throw BizException.of(ErrorCode.INVALID_PARAM, "邮箱不能为空");
+            }
+            authService.verifyEmail(req.getStudentId(), req.getEmail());
+        }
+        return ApiResponse.ok("验证成功");
+    }
+
+    /**
+     * 忘记密码 - 步骤3：重置密码
+     */
+    @PostMapping("/forgot-password/reset")
+    public ApiResponse<?> resetPasswordByForgot(@Validated @RequestBody ForgotPasswordResetRequest req) {
+        authService.resetPasswordByForgot(req.getStudentId(), req.getNewPassword());
+        return ApiResponse.ok("密码重置成功");
     }
 
     // 提供一个安全的方式获取当前线程的 session（用于上面的便捷调用）

@@ -11,9 +11,9 @@
       <nav class="main-nav">
         <router-link to="/home" class="nav-item" active-class="active">首页</router-link>
         <router-link to="/jobs" class="nav-item" active-class="active">信息发布</router-link>
-        <a href="#" class="nav-item">单位服务</a>
+        <a href="https://a.cqie.edu.cn/cas/login?service=https%3A%2F%2Fi.cqie.edu.cn%2Fportal_main%2FtoPortalPage" target="_blank" class="nav-item">单位服务</a>
         <a href="#" class="nav-item">就业指导</a>
-        <a href="#" class="nav-item">就业学习平台</a>
+        <a href="https://www.bilibili.com/" target="_blank" class="nav-item">就业学习平台</a>
         <a href="#" class="nav-item">政策法规</a>
       </nav>
 
@@ -26,9 +26,18 @@
             v-model="searchQuery"
             placeholder="搜索岗位、公司..."
             @keyup.enter="handleSearch"
+            @input="handleInput"
             class="search-input"
           />
-          <button @click="handleSearch" class="search-btn">
+          <!-- 清空按钮 -->
+          <button v-if="searchQuery" @click="clearSearch" class="clear-btn" title="清空">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+          <!-- 搜索按钮 -->
+          <button @click="handleSearch" class="search-btn" title="搜索">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
               <path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z"/>
             </svg>
@@ -111,8 +120,36 @@ const loadUserProfile = async () => {
 };
 
 const handleSearch = () => {
-  if (searchQuery.value.trim()) {
-    router.push({ path: '/jobs', query: { q: searchQuery.value } });
+  const keyword = searchQuery.value.trim();
+  if (keyword) {
+    // 保存搜索历史
+    saveSearchHistory(keyword);
+    // 跳转到职位列表页并传递搜索参数
+    router.push({ path: '/jobs', query: { q: keyword } });
+    console.log('🔍 执行搜索:', keyword);
+  }
+};
+
+const clearSearch = () => {
+  searchQuery.value = '';
+  console.log('🗑️ 清空搜索框');
+};
+
+const handleInput = () => {
+  // 可以在这里添加实时搜索建议功能
+};
+
+const saveSearchHistory = (keyword) => {
+  try {
+    let history = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+    // 去重并添加到历史记录开头
+    history = history.filter(item => item !== keyword);
+    history.unshift(keyword);
+    // 只保留最近10条
+    history = history.slice(0, 10);
+    localStorage.setItem('searchHistory', JSON.stringify(history));
+  } catch (e) {
+    console.warn('保存搜索历史失败', e);
   }
 };
 
@@ -248,6 +285,22 @@ const handleLogout = async () => {
 
 .search-btn:hover {
   opacity: 0.8;
+}
+
+.clear-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  padding: 4px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: all 0.2s;
+}
+
+.clear-btn:hover {
+  color: white;
+  transform: scale(1.1);
 }
 
 .user-menu {

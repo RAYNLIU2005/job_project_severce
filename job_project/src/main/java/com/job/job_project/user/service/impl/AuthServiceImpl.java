@@ -1,6 +1,9 @@
 package com.job.job_project.user.service.impl;
 
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.job.job_project.user.entity.Student;
 import com.job.job_project.user.entity.UserAccount;
+import com.job.job_project.user.mapper.StudentMapper;
 import com.job.job_project.user.mapper.UserAccountMapper;
 import com.job.job_project.user.service.AuthService;
 import com.job.job_project.user.util.PasswordHasher;
@@ -25,6 +28,7 @@ public class AuthServiceImpl implements AuthService {
 
     private final UserAccountMapper userAccountMapper;
     private final TeacherMapper teacherMapper;
+    private final StudentMapper studentMapper;
 
     @Override
     public LoginResp login(String accountNo, String role, String password) {
@@ -188,5 +192,113 @@ public class AuthServiceImpl implements AuthService {
             // 其他算法：明文比较（仅用于调试）
             return plainPassword.equals(ua.getPasswordHash());
         }
+    }
+
+    /**
+     * 忘记密码 - 验证学生信息
+     */
+    @Override
+    public void verifyStudentInfo(String studentId, String name) {
+        if (!StringUtils.hasText(studentId) || !StringUtils.hasText(name)) {
+            throw BizException.of(ErrorCode.INVALID_PARAM, "学号和姓名不能为空");
+        }
+
+        // 查询学生信息
+        QueryWrapper<Student> wrapper = new QueryWrapper<>();
+        wrapper.eq("student_no", studentId).eq("name", name);
+        Student student = studentMapper.selectOne(wrapper);
+
+        if (student == null) {
+            throw BizException.of(ErrorCode.INVALID_PARAM, "学号或姓名不匹配，请检查后重试");
+        }
+    }
+
+    /**
+     * 忘记密码 - 验证手机号
+     */
+    @Override
+    public void verifyPhone(String studentId, String phone) {
+        if (!StringUtils.hasText(studentId) || !StringUtils.hasText(phone)) {
+            throw BizException.of(ErrorCode.INVALID_PARAM, "学号和手机号不能为空");
+        }
+
+        // 验证手机号格式
+        if (!phone.matches("^1[3-9]\\d{9}$")) {
+            throw BizException.of(ErrorCode.INVALID_PARAM, "手机号格式不正确");
+        }
+
+        // 查询学生信息
+        QueryWrapper<Student> wrapper = new QueryWrapper<>();
+        wrapper.eq("student_no", studentId).eq("mobile", phone);
+        Student student = studentMapper.selectOne(wrapper);
+
+        if (student == null) {
+            throw BizException.of(ErrorCode.INVALID_PARAM, "手机号与学号不匹配，请检查后重试");
+        }
+    }
+
+    /**
+     * 忘记密码 - 验证邮箱
+     */
+    @Override
+    public void verifyEmail(String studentId, String email) {
+        if (!StringUtils.hasText(studentId) || !StringUtils.hasText(email)) {
+            throw BizException.of(ErrorCode.INVALID_PARAM, "学号和邮箱不能为空");
+        }
+
+        // 验证邮箱格式
+        if (!email.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
+            throw BizException.of(ErrorCode.INVALID_PARAM, "邮箱格式不正确");
+        }
+
+        // 查询学生信息
+        QueryWrapper<Student> wrapper = new QueryWrapper<>();
+        wrapper.eq("student_no", studentId).eq("email", email);
+        Student student = studentMapper.selectOne(wrapper);
+
+        if (student == null) {
+            throw BizException.of(ErrorCode.INVALID_PARAM, "邮箱与学号不匹配，请检查后重试");
+        }
+    }
+
+    /**
+     * 忘记密码 - 重置密码
+     */
+    @Override
+    public void resetPasswordByForgot(String studentId, String newPassword) {
+        if (!StringUtils.hasText(studentId) || !StringUtils.hasText(newPassword)) {
+            throw BizException.of(ErrorCode.INVALID_PARAM, "学号和新密码不能为空");
+        }
+
+        // 验证密码长度
+        if (newPassword.length() < 6 || newPassword.length() > 20) {
+            throw BizException.of(ErrorCode.INVALID_PARAM, "密码长度必须在6-20位之间");
+        }
+
+        // 查询用户账号
+        UserAccount ua = userAccountMapper.findByAccountAndRole(studentId, "student");
+        if (ua == null) {
+            throw BizException.of(ErrorCode.NOT_FOUND, "账号不存在");
+        }
+
+        // 更新密码
+        String algo = ua.getPasswordAlgo();
+        if ("sha256_salt".equalsIgnoreCase(algo)) {
+            // 生成新的盐值（16字节）
+            byte[] newSalt = PasswordHasher.generateSalt(16);
+            String newHash = PasswordHasher.sha256WithSaltHex(newPassword, newSalt);
+            ua.setPasswordSalt(newSalt);
+            ua.setPasswordHash(newHash);
+        } else if ("sha256_nosalt".equalsIgnoreCase(algo)) {
+            // 无盐SHA256
+            String hash = PasswordHasher.sha256Hex(newPassword);
+            ua.setPasswordHash(hash);
+        } else {
+            // 明文存储（不推荐，仅用于测试）
+            ua.setPasswordHash(newPassword);
+        }
+
+        ua.setUpdatedAt(LocalDateTime.now());
+        userAccountMapper.updateById(ua);
     }
 }

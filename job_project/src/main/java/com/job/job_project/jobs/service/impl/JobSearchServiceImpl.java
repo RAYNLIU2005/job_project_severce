@@ -305,6 +305,7 @@ public class JobSearchServiceImpl implements JobSearchService {
         vo.setSalary(job.getSalary());
         vo.setExperience(job.getExperience());
         vo.setEducation(job.getEducation());
+        vo.setJobLink(job.getSourceUrl()); // 使用sourceUrl作为职位链接
         vo.setCompanyType(job.getCompanyType());
         vo.setCompanySize(job.getCompanySize());
         vo.setIndustry(job.getIndustry());
@@ -327,6 +328,7 @@ public class JobSearchServiceImpl implements JobSearchService {
         vo.setSalary(job.getSalary());
         vo.setExperience(job.getExperience());
         vo.setEducation(job.getEducation());
+        vo.setJobLink(job.getSourceUrl()); // 使用sourceUrl作为职位链接
         vo.setCompanyType(job.getCompanyType());
         vo.setCompanySize(job.getCompanySize());
         vo.setIndustry(job.getIndustry());

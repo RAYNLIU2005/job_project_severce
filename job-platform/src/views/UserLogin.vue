@@ -67,12 +67,13 @@
           />
         </div>
 
-        <!-- 记住账号 -->
+        <!-- 记住账号 / 忘记密码 -->
         <div class="form-options">
           <label class="checkbox-label">
             <input type="checkbox" v-model="remember" />
             <span>记住账号</span>
           </label>
+          <router-link to="/forgot-password" class="forgot-link">忘记密码?</router-link>
         </div>
 
         <!-- 登录按钮 -->
@@ -99,6 +100,7 @@
 import { ref, onMounted } from "vue";
 import { useRouter } from "vue-router";
 import { login as apiLogin } from "@/api/auth";
+import { clearLoginCache } from "@/router";
 
 const router = useRouter();
 const studentId = ref("");
@@ -152,6 +154,9 @@ const handleLogin = async () => {
       } else {
         localStorage.removeItem("studentRememberId");
       }
+      
+      // 清除登录状态缓存
+      clearLoginCache();
       
       // 登录成功，跳转首页
       router.push("/home");
@@ -286,10 +291,10 @@ export default {
 }
 
 .logo {
-  width: 290px;
-  height: 290px;
+  width: 220px;
+  height: 100px;
   object-fit: contain;
-  margin-bottom: 4px;
+  margin-bottom: 16px;
 }
 
 .title {
@@ -376,6 +381,9 @@ export default {
 /* 表单选项 */
 .form-options {
   margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .checkbox-label {
@@ -393,6 +401,18 @@ export default {
   height: 18px;
   cursor: pointer;
   accent-color: #667eea;
+}
+
+.forgot-link {
+  font-size: 14px;
+  color: #667eea;
+  text-decoration: none;
+  transition: all 0.3s;
+}
+
+.forgot-link:hover {
+  color: #764ba2;
+  text-decoration: underline;
 }
 
 /* 登录按钮 */
@@ -462,8 +482,8 @@ export default {
   }
 
   .logo {
-    width: 80px;
-    height: 80px;
+    width: 90px;
+    height: 90px;
   }
 }
 </style>

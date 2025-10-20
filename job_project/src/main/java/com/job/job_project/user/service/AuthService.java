@@ -24,5 +24,25 @@ public interface AuthService {
      * 管理员重置指定用户密码
      */
     void adminResetPassword(String targetAccountNo, String targetRole, String newPassword);
+
+    /**
+     * 忘记密码 - 验证学生信息
+     */
+    void verifyStudentInfo(String studentId, String name);
+
+    /**
+     * 忘记密码 - 验证手机号
+     */
+    void verifyPhone(String studentId, String phone);
+
+    /**
+     * 忘记密码 - 验证邮箱
+     */
+    void verifyEmail(String studentId, String email);
+
+    /**
+     * 忘记密码 - 重置密码
+     */
+    void resetPasswordByForgot(String studentId, String newPassword);
 }
 

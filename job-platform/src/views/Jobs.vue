@@ -133,7 +133,12 @@
         </div>
 
         <div v-else class="job-list">
-          <div v-for="job in jobs" :key="job.id" class="job-card">
+          <div 
+            v-for="job in jobs" 
+            :key="job.id" 
+            class="job-card"
+            @click="$router.push(`/job/${job.id}`)"
+          >
             <div class="job-header">
               <h4 class="job-title">{{ job.jobTitle }}</h4>
               <span class="job-salary">{{ job.salary }}</span>
@@ -150,14 +155,12 @@
             </div>
             <div class="job-footer">
               <span class="job-time">{{ formatTime(job.publishTime) }}</span>
-              <a
-                v-if="job.jobLink"
-                :href="job.jobLink"
-                target="_blank"
+              <router-link
+                :to="`/job/${job.id}`"
                 class="job-link"
               >
                 查看详情 →
-              </a>
+              </router-link>
             </div>
           </div>
         </div>
@@ -210,8 +213,11 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue';
+import { ref, reactive, computed, onMounted, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { searchJobs, getStatistics } from '@/api/jobs';
+
+const route = useRoute();
 
 // 平台标签
 const platformTabs = [
@@ -412,11 +418,27 @@ const formatTime = (time) => {
 };
 
 onMounted(() => {
+  // 从URL参数获取搜索关键词
+  if (route.query.q) {
+    searchParams.keyword = route.query.q;
+    console.log('🔍 从URL获取搜索关键词:', route.query.q);
+  }
+  
   // 获取真实数据
   fetchJobs();
   fetchStatistics();
   
   console.log('✅ 页面初始化，开始加载数据...');
+});
+
+// 监听URL参数变化
+watch(() => route.query.q, (newQuery) => {
+  if (newQuery) {
+    searchParams.keyword = newQuery;
+    searchParams.page = 1;
+    fetchJobs();
+    console.log('🔍 URL搜索参数变化，执行搜索:', newQuery);
+  }
 });
 </script>
 
@@ -715,11 +737,13 @@ onMounted(() => {
   border: 2px solid #f0f0f0;
   border-radius: 12px;
   transition: all 0.3s;
+  cursor: pointer;
 }
 
 .job-card:hover {
   border-color: #667eea;
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+  transform: translateY(-2px);
 }
 
 .job-header {
